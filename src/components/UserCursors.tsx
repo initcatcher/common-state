@@ -1,51 +1,42 @@
 "use client";
 
-import { usePositionStore } from "@/provider/positionProvider";
+import { useCursorStore } from "@/stores/cursorStore";
 
 export const UserCursors: React.FC = () => {
-  const { userPositions } = usePositionStore((state) => state);
+  const { remoteCursors } = useCursorStore();
 
   return (
     <>
       {/* 다른 사용자들의 커서 표시 */}
-      {Object.entries(userPositions).map(([clientId, position]) => (
+      {Array.from(remoteCursors.entries()).map(([clientId, cursor]) => (
         <div
           key={clientId}
+          className="fixed pointer-events-none z-50 transform -translate-x-1/2 -translate-y-1/2"
           style={{
-            position: "fixed",
-            left: position.x,
-            top: position.y,
-            pointerEvents: "none",
-            zIndex: 1000,
-            transform: "translate(-50%, -50%)",
+            left: cursor.x,
+            top: cursor.y,
           }}
         >
+          {/* 커서 원형 표시 */}
           <div
+            className={`w-5 h-5 rounded-full border-2 border-white shadow-lg ${
+              cursor.user.name.includes('👑') ? 'ring-2 ring-yellow-400' : ''
+            }`}
             style={{
-              width: "20px",
-              height: "20px",
-              borderRadius: "50%",
-              backgroundColor: position.color,
-              border: "2px solid white",
-              boxShadow: "0 2px 4px rgba(0,0,0,0.2)",
+              backgroundColor: cursor.user.color,
             }}
           />
+          
+          {/* 사용자 이름 라벨 */}
           <div
+            className={`absolute top-6 left-1/2 transform -translate-x-1/2 px-2 py-1 rounded text-xs text-white whitespace-nowrap shadow-lg ${
+              cursor.user.name.includes('👑') ? 'font-bold' : ''
+            }`}
             style={{
-              position: "absolute",
-              top: "25px",
-              left: "50%",
-              transform: "translateX(-50%)",
-              backgroundColor: position.color,
-              color: "white",
-              padding: "4px 8px",
-              borderRadius: "4px",
-              fontSize: "12px",
-              whiteSpace: "nowrap",
-              boxShadow: "0 2px 4px rgba(0,0,0,0.2)",
+              backgroundColor: cursor.user.color,
             }}
           >
-            {position.name}
+            {cursor.user.name}
           </div>
         </div>
       ))}
